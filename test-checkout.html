@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Gateway Quick-Fill - Test Checkout Environment</title>
+  <style>
+    :root {
+      --bg: #0F172A;
+      --card-bg: #1E293B;
+      --border: #334155;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .header-banner {
+      background: linear-gradient(135deg, #1E293B, #0F172A);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #38BDF8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38BDF8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+
+    .checkout-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: #0F172A;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 10px;
+    }
+
+    .btn-submit:hover { background: var(--primary-hover); }
+
+    .btn-reset {
+      width: 100%;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-reset:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .order-summary {
+      background: #0F172A;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .summary-row.total {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+
+    /* Result Banner */
+    .result-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+      animation: fadeIn 0.3s;
+    }
+
+    .result-banner.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--success);
+      color: #34D399;
+    }
+
+    .result-banner.warning {
+      display: block;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--warning);
+      color: #FBBF24;
+    }
+
+    .result-banner.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #F87171;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header-banner">
+      <div class="header-title">
+        <h1>⚡ Payment Gateway Quick-Fill Testbench</h1>
+        <p>Target checkout sandbox with Stripe, Razorpay, Xendit, PayPal, and standard card field patterns.</p>
+      </div>
+      <div>
+        <span class="pill">Manifest V3 Ready</span>
+      </div>
+    </div>
+
+    <!-- Checkout Form -->
+    <form id="checkout-form">
+      <div class="grid-layout">
+        <!-- Billing Details Column -->
+        <div class="checkout-card">
+          <h2 class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            1. Customer & Billing Address
+          </h2>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="first-name">First Name</label>
+              <input type="text" id="first-name" name="first_name" autocomplete="given-name" placeholder="John">
+            </div>
+            <div class="form-group">
+              <label for="last-name">Last Name</label>
+              <input type="text" id="last-name" name="last_name" autocomplete="family-name" placeholder="Doe">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" autocomplete="email" placeholder="john.doe@example.com">
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+1 555-0100">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="address1">Street Address</label>
+            <input type="text" id="address1" name="address1" autocomplete="address-line1" placeholder="123 Market Street">
+          </div>
+
+          <div class="form-group">
+            <label for="address2">Apartment / Suite (Optional)</label>
+            <input type="text" id="address2" name="address2" autocomplete="address-line2" placeholder="Suite 200">
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="city">City</label>
+              <input type="text" id="city" name="city" autocomplete="address-level2" placeholder="San Francisco">
+            </div>
+            <div class="form-group">
+              <label for="state">State</label>
+              <input type="text" id="state" name="state" autocomplete="address-level1" placeholder="CA">
+            </div>
+            <div class="form-group">
+              <label for="zip">Postal / ZIP</label>
+              <input type="text" id="zip" name="postal_code" autocomplete="postal-code" placeholder="94103">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="country">Country</label>
+            <select id="country" name="country" autocomplete="country">
+              <option value="">Select country...</option>
+              <option value="US">United States</option>
+              <option value="CA">Canada</option>
+              <option value="GB">United Kingdom</option>
+              <option value="IN">India</option>
+              <option value="ID">Indonesia</option>
+              <option value="AU">Australia</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Payment Card Details Column -->
+        <div class="checkout-card">
+          <h2 class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            2. Payment Method
+          </h2>
+
+          <div class="order-summary">
+            <div class="summary-row">
+              <span>Developer Pro Subscription</span>
+              <span>$49.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Estimated Tax</span>
+              <span>$4.15</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total Due</span>
+              <span>$53.15 USD</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cardholder-name">Name on Card</label>
+            <input type="text" id="cardholder-name" name="cardholder_name" autocomplete="cc-name" placeholder="Alex Developer">
+          </div>
+
+          <div class="form-group">
+            <label for="card-number">Card Number</label>
+            <input type="text" id="card-number" name="cardnumber" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="card-expiry">Expiry Date (MM/YY)</label>
+              <input type="text" id="card-expiry" name="card_expiry" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7">
+            </div>
+            <div class="form-group">
+              <label for="card-cvc">CVC / CVV</label>
+              <input type="text" id="card-cvc" name="cvc" autocomplete="cc-csc" placeholder="123" maxlength="4">
+            </div>
+          </div>
+
+          <!-- Alternate Split Expiry Variant (for testing alternative checkout implementations) -->
+          <details style="margin-top: 10px; margin-bottom: 14px; font-size: 12px; color: var(--text-muted);">
+            <summary style="cursor: pointer; padding: 4px 0;">Show Alternate Split Expiry (Month / Year)</summary>
+            <div class="form-row" style="margin-top: 8px;">
+              <div class="form-group">
+                <label for="exp-month">Month</label>
+                <select id="exp-month" name="exp_month" autocomplete="cc-exp-month">
+                  <option value="">Month</option>
+                  <option value="01">01 - Jan</option>
+                  <option value="02">02 - Feb</option>
+                  <option value="03">03 - Mar</option>
+                  <option value="04">04 - Apr</option>
+                  <option value="05">05 - May</option>
+                  <option value="06">06 - Jun</option>
+                  <option value="07">07 - Jul</option>
+                  <option value="08">08 - Aug</option>
+                  <option value="09">09 - Sep</option>
+                  <option value="10">10 - Oct</option>
+                  <option value="11">11 - Nov</option>
+                  <option value="12">12 - Dec</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="exp-year">Year</label>
+                <select id="exp-year" name="exp_year" autocomplete="cc-exp-year">
+                  <option value="">Year</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                  <option value="2029">2029</option>
+                  <option value="2030">2030</option>
+                  <option value="2032">2032</option>
+                  <option value="2034">2034</option>
+                </select>
+              </div>
+            </div>
+          </details>
+
+          <button type="submit" class="btn-submit">Complete Test Payment ($53.15)</button>
+          <button type="button" id="btn-clear" class="btn-reset">Reset / Clear All Fields</button>
+
+          <!-- Result Simulation -->
+          <div id="result-box" class="result-banner"></div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Optional PayPal Wallet Login Sandbox Section -->
+    <div class="checkout-card" style="margin-top: 24px;">
+      <details id="paypal-wallet-sandbox">
+        <summary style="cursor: pointer; font-weight: 700; font-size: 15px; color: #38BDF8;">
+          🅿️ Simulated PayPal Sandbox Wallet Login (Optional Test Section)
+        </summary>
+        <p style="font-size: 12px; color: var(--text-muted); margin: 8px 0 14px;">
+          Expand this section to test the <strong>PayPal Sandbox Buyer (Wallet Login)</strong> preset from the extension.
+        </p>
+        <form id="paypal-login-test-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="login_email">PayPal Sandbox Email</label>
+              <input type="email" id="login_email" name="login_email" placeholder="sb-buyer@personal.example.com">
+            </div>
+            <div class="form-group">
+              <label for="login_password">PayPal Sandbox Password</label>
+              <input type="password" id="login_password" name="login_password" placeholder="••••••••••••">
+            </div>
+          </div>
+          <button type="submit" class="btn-submit" style="background: #0070BA;">Log In to PayPal Sandbox</button>
+          <div id="paypal-login-result" class="result-banner"></div>
+        </form>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('checkout-form');
+    const resultBox = document.getElementById('result-box');
+    const btnClear = document.getElementById('btn-clear');
+
+    btnClear.addEventListener('click', () => {
+      form.reset();
+      resultBox.style.display = 'none';
+      resultBox.className = 'result-banner';
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const cardNum = (document.getElementById('card-number').value || '').replace(/\s+/g, '');
+      const cardholder = (document.getElementById('cardholder-name').value || '').trim().toUpperCase();
+      const firstName = (document.getElementById('first-name').value || '').trim().toUpperCase();
+      const email = document.getElementById('email').value;
+
+      if (!cardNum) {
+        showResult('error', 'Please enter or quick-fill a card number.');
+        return;
+      }
+
+      // Check PayPal negative testing trigger codes first
+      if (cardholder === 'CCREJECT-IF' || firstName === 'CCREJECT-IF') {
+        showResult('error', '❌ PayPal Decline (CCREJECT-IF): Insufficient funds (Processor code: 5120).');
+        return;
+      }
+      if (cardholder === 'CCREJECT-REFUSED' || firstName === 'CCREJECT-REFUSED') {
+        showResult('error', '❌ PayPal Decline (CCREJECT-REFUSED): Card refused by issuer (Processor code: 0500).');
+        return;
+      }
+      if (cardholder === 'CCREJECT-EC' || firstName === 'CCREJECT-EC') {
+        showResult('error', '❌ PayPal Decline (CCREJECT-EC): Expired card (Processor code: 5400).');
+        return;
+      }
+
+      // Check test card scenarios
+      if (cardNum === '4868719158130060') {
+        showResult('error', '❌ PayPal 3DS Failed: Authentication unsuccessful (enrollment_status: Y, authentication_status: N).');
+      } else if (cardNum === '4868719196829038') {
+        showResult('success', '🔐✅ PayPal 3DS Frictionless Pass! (enrollment_status: Y, authentication_status: Y). Payment captured.');
+      } else if (cardNum.endsWith('9995') || cardNum.endsWith('0009') || cardNum.endsWith('0005')) {
+        showResult('error', '❌ Transaction Declined: Insufficient funds in account (card_error: insufficient_funds).');
+      } else if (cardNum.endsWith('3155') || cardNum.endsWith('3063') || cardNum.endsWith('0006') || cardNum === '4000000000000002') {
+        showResult('warning', '🔐 3D Secure Challenge Required: Bank authentication OTP requested. Use test OTP 123456.');
+      } else if (cardNum.endsWith('0002') || cardNum.endsWith('0004')) {
+        showResult('error', '❌ Transaction Declined: Generic decline from issuing bank (card_error: generic_decline).');
+      } else if (cardNum.endsWith('0069')) {
+        showResult('error', '❌ Validation Error: The card has expired.');
+      } else if (cardNum.endsWith('0127')) {
+        showResult('error', '❌ Security Error: Incorrect security code (CVC/CVV).');
+      } else {
+        showResult('success', `✅ Payment Successful! Transaction ID: tx_test_${Math.random().toString(36).substring(2, 10)}. Receipt sent to ${email || 'customer'}.`);
+      }
+    });
+
+    const ppLoginForm = document.getElementById('paypal-login-test-form');
+    const ppLoginResult = document.getElementById('paypal-login-result');
+    ppLoginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sbEmail = document.getElementById('login_email').value.trim();
+      const sbPw = document.getElementById('login_password').value;
+      if (!sbEmail || !sbPw) {
+        ppLoginResult.className = 'result-banner error';
+        ppLoginResult.textContent = 'Please fill both PayPal Sandbox Email and Password.';
+        ppLoginResult.style.display = 'block';
+        return;
+      }
+      ppLoginResult.className = 'result-banner success';
+      ppLoginResult.textContent = `✅ PayPal Sandbox Buyer Authenticated as ${sbEmail}!`;
+      ppLoginResult.style.display = 'block';
+    });
+
+    function showResult(type, message) {
+      resultBox.className = `result-banner ${type}`;
+      resultBox.textContent = message;
+      resultBox.style.display = 'block';
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+</body>
+</html>

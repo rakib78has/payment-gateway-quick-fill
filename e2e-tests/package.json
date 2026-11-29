@@ -1,0 +1,22 @@
+{
+  "name": "payment-gateway-quick-fill-e2e",
+  "version": "1.0.0",
+  "description": "Industry-standard Playwright TypeScript POM test automation framework for Payment Gateway Quick-Fill Chrome Extension",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:checkout": "playwright test tests/checkout",
+    "test:extension": "playwright test tests/extension",
+    "test:report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@types/node": "^22.10.0",
+    "dotenv": "^16.4.7",
+    "typescript": "^5.7.3"
+  }
+}

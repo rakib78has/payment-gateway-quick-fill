@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Gateway Quick-Fill</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo-icon">⚡</div>
+        <div class="title-wrap">
+          <span class="app-title">Payment Quick-Fill</span>
+          <span class="app-tag">Dev & QA</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-gateway-manager" class="icon-btn" title="Add / Manage Custom Gateways">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <path d="M17.5 14v7M14 17.5h7"/>
+          </svg>
+        </button>
+        <button id="btn-custom-manager" class="icon-btn" title="Add / Manage Custom Test Cards">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+        <button id="btn-billing-manager" class="icon-btn" title="Edit Dummy Billing Details">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Gateway Selector Tabs (Rendered Dynamically) -->
+    <div class="gateway-tabs" id="gateway-tabs">
+      <!-- Built-in & Custom Gateways rendered by popup.js -->
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Preset Scenario Selector -->
+      <div class="form-group">
+        <label for="card-selector" class="field-label">Test Scenario & Card</label>
+        <div class="select-wrapper">
+          <select id="card-selector" class="custom-select">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Virtual Card Preview -->
+      <div class="virtual-card" id="virtual-card">
+        <div class="card-top">
+          <div class="card-chip" id="card-chip"></div>
+          <div class="card-badges">
+            <span id="card-gateway-badge" class="badge badge-gateway">Stripe Test</span>
+            <span id="card-scenario-badge" class="badge badge-scenario">Success</span>
+          </div>
+        </div>
+
+        <!-- Credit / Debit Card View -->
+        <div id="card-fields-view" class="card-fields-view">
+          <div class="card-number-row">
+            <span id="card-number-display" class="card-number">4242 4242 4242 4242</span>
+            <button id="copy-card-number" class="copy-btn" title="Copy Card Number">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="card-details-row">
+            <div class="card-meta-item">
+              <span class="meta-label">EXPIRY</span>
+              <div class="meta-val-wrap">
+                <span id="card-expiry-display" class="meta-value">12/34</span>
+                <button id="copy-expiry" class="copy-btn mini" title="Copy Expiry">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-meta-item">
+              <span class="meta-label">CVC</span>
+              <div class="meta-val-wrap">
+                <span id="card-cvc-display" class="meta-value">123</span>
+                <button id="copy-cvc" class="copy-btn mini" title="Copy CVC">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-meta-item wide">
+              <span class="meta-label">CARDHOLDER</span>
+              <span id="card-holder-display" class="meta-value name-val">Alex Developer</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PayPal Sandbox Wallet Login View -->
+        <div id="wallet-login-view" class="wallet-login-view hidden">
+          <div class="wallet-field-row">
+            <div class="wallet-field-meta">
+              <span class="meta-label">SANDBOX BUYER EMAIL</span>
+              <span id="wallet-email-display" class="wallet-value">sb-buyer@personal.example.com</span>
+            </div>
+            <button id="copy-wallet-email" class="copy-btn" title="Copy Sandbox Email">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="wallet-field-row">
+            <div class="wallet-field-meta">
+              <span class="meta-label">SANDBOX PASSWORD</span>
+              <span id="wallet-password-display" class="wallet-value">••••••••••••••••</span>
+            </div>
+            <div class="wallet-actions-inline">
+              <button id="toggle-wallet-pw" class="copy-btn" title="Show/Hide Password">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+              <button id="copy-wallet-password" class="copy-btn" title="Copy Password">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-edit-paypal-sandbox" class="wallet-edit-link" type="button">
+            ✎ Edit Sandbox Buyer Credentials
+          </button>
+        </div>
+
+        <!-- Empty Custom Gateway View -->
+        <div id="empty-gateway-view" class="empty-gateway-view hidden">
+          <p class="empty-gateway-text">No test cards saved for this custom gateway yet.</p>
+          <button id="btn-add-card-for-gateway" class="btn-action" type="button">+ Add Test Card</button>
+        </div>
+
+        <div class="card-note" id="card-description">Standard successful charge (US Visa)</div>
+      </div>
+
+      <!-- Quick Options -->
+      <div class="options-bar">
+        <label class="toggle-control">
+          <input type="checkbox" id="toggle-billing" checked>
+          <span class="toggle-slider"></span>
+          <span class="toggle-label">Include Dummy Billing Details</span>
+        </label>
+        <span class="billing-summary" id="billing-summary-label">Alex Dev • SF, CA</span>
+      </div>
+
+      <!-- Primary Action Button -->
+      <button id="btn-fill-form" class="primary-btn">
+        <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <span id="btn-fill-label">Fill Checkout Form</span>
+      </button>
+
+      <!-- Status / Feedback Toast -->
+      <div id="status-feedback" class="status-box hidden">
+        <span id="status-icon" class="status-icon">✓</span>
+        <div id="status-text" class="status-text">Form populated successfully!</div>
+      </div>
+    </main>
+
+    <!-- Custom Cards Modal / Overlay -->
+    <div id="custom-modal" class="modal-overlay hidden">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title">Custom Test Cards</h3>
+          <button id="close-custom-modal" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="custom-card-form">
+            <h4 class="sub-heading">Add New Custom Card</h4>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Target Gateway</label>
+                <select id="new-card-gateway" class="custom-select small">
+                  <!-- Populated dynamically with built-in & custom gateways -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Scenario / Name</label>
+                <input type="text" id="new-card-name" class="custom-input" placeholder="e.g. My Sandbox Card" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Card Number</label>
+              <input type="text" id="new-card-number" class="custom-input font-mono" placeholder="4000 0000 0000 0000" required>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Exp Month</label>
+                <input type="text" id="new-card-exp-month" class="custom-input" placeholder="12" maxlength="2">
+              </div>
+              <div class="form-group">
+                <label>Exp Year</label>
+                <input type="text" id="new-card-exp-year" class="custom-input" placeholder="30" maxlength="4">
+              </div>
+              <div class="form-group">
+                <label>CVC</label>
+                <input type="text" id="new-card-cvc" class="custom-input" placeholder="123" maxlength="4">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Cardholder Name</label>
+                <input type="text" id="new-card-holder" class="custom-input" placeholder="Alex Developer">
+              </div>
+              <div class="form-group">
+                <label>Postal / ZIP</label>
+                <input type="text" id="new-card-zip" class="custom-input" placeholder="90210">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Note / Behavior</label>
+              <input type="text" id="new-card-desc" class="custom-input" placeholder="Custom test scenario note">
+            </div>
+
+            <button id="btn-save-custom-card" class="btn-action">Save Custom Card</button>
+          </div>
+
+          <!-- Existing Custom Cards List -->
+          <div class="custom-list-section">
+            <h4 class="sub-heading">Saved Custom Cards (<span id="custom-cards-count">0</span>)</h4>
+            <div id="custom-cards-list" class="custom-cards-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Billing Details Modal / Overlay -->
+    <div id="billing-modal" class="modal-overlay hidden">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title">Dummy Billing Information</h3>
+          <button id="close-billing-modal" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="billing-form">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="billing-fname" class="custom-input" value="Alex">
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="billing-lname" class="custom-input" value="Developer">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="billing-email" class="custom-input" value="alex.qa@example.com">
+              </div>
+              <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" id="billing-phone" class="custom-input" value="+1 555 019 2834">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Street Address</label>
+              <input type="text" id="billing-addr1" class="custom-input" value="123 Dev Boulevard, Suite 400">
+            </div>
+
+            <div class="form-group">
+              <label>Address 2 (Apt / Suite)</label>
+              <input type="text" id="billing-addr2" class="custom-input" value="Apt 4B">
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label>City</label>
+                <input type="text" id="billing-city" class="custom-input" value="San Francisco">
+              </div>
+              <div class="form-group">
+                <label>State</label>
+                <input type="text" id="billing-state" class="custom-input" value="CA">
+              </div>
+              <div class="form-group">
+                <label>Postal/ZIP</label>
+                <input type="text" id="billing-zip" class="custom-input" value="94107">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Country</label>
+              <input type="text" id="billing-country" class="custom-input" value="United States">
+            </div>
+
+            <button type="submit" id="btn-save-billing" class="btn-action">Save Billing Defaults</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- PayPal Sandbox Buyer Credentials Modal -->
+    <div id="paypal-sandbox-modal" class="modal-overlay hidden">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title">PayPal Sandbox Buyer Account</h3>
+          <button id="close-paypal-modal" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="paypal-sandbox-form">
+            <p class="modal-helper-text">
+              Enter your personal Sandbox Buyer credentials from the PayPal Developer Dashboard to quick-fill the PayPal Express / Wallet login popup.
+            </p>
+            <div class="form-group">
+              <label>Sandbox Buyer Email</label>
+              <input type="email" id="paypal-sb-email" class="custom-input font-mono" placeholder="sb-xxxxxx@personal.example.com" required>
+            </div>
+            <div class="form-group">
+              <label>Sandbox Password</label>
+              <input type="text" id="paypal-sb-password" class="custom-input font-mono" placeholder="Sandbox password" required>
+            </div>
+            <button type="submit" id="btn-save-paypal-sandbox" class="btn-action">Save Sandbox Account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Gateways Modal / Overlay -->
+    <div id="gateway-modal" class="modal-overlay hidden">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title">Add / Manage Custom Gateways</h3>
+          <button id="close-gateway-modal" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="custom-gateway-form" class="custom-card-form">
+            <h4 class="sub-heading">Create New Gateway</h4>
+            <div class="grid-gateway">
+              <div class="form-group">
+                <label>Gateway Name</label>
+                <input type="text" id="new-gateway-name" class="custom-input" placeholder="e.g. SSLCommerz, Adyen, bKash" required>
+              </div>
+              <div class="form-group">
+                <label>Tab Color</label>
+                <input type="color" id="new-gateway-color" class="color-input" value="#8B5CF6" title="Choose Gateway Badge Color">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Badge Label (Optional)</label>
+              <input type="text" id="new-gateway-badge" class="custom-input" placeholder="e.g. SSLCommerz Sandbox">
+            </div>
+
+            <div class="optional-card-box">
+              <span class="optional-box-title">Initial Test Card (Optional)</span>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label>Scenario Name</label>
+                  <input type="text" id="init-card-name" class="custom-input" placeholder="Success Card">
+                </div>
+                <div class="form-group">
+                  <label>Card Number</label>
+                  <input type="text" id="init-card-number" class="custom-input font-mono" placeholder="4111 1111 1111 1111">
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="form-group">
+                  <label>Exp MM</label>
+                  <input type="text" id="init-card-month" class="custom-input" placeholder="12" maxlength="2">
+                </div>
+                <div class="form-group">
+                  <label>Exp YY</label>
+                  <input type="text" id="init-card-year" class="custom-input" placeholder="30" maxlength="4">
+                </div>
+                <div class="form-group">
+                  <label>CVC</label>
+                  <input type="text" id="init-card-cvc" class="custom-input" placeholder="123" maxlength="4">
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-save-custom-gateway" class="btn-action">Add Gateway</button>
+          </form>
+
+          <!-- Saved Custom Gateways List -->
+          <div class="custom-list-section">
+            <h4 class="sub-heading">Saved Custom Gateways (<span id="custom-gateways-count">0</span>)</h4>
+            <div id="custom-gateways-list" class="custom-cards-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>Payment Gateway Quick-Fill</span>
+      <span class="footer-hint">Press <strong>Ctrl/Cmd+Shift+F</strong> or Fill</span>
+    </footer>
+  </div>
+
+  <script src="presets.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

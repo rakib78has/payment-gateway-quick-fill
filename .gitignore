@@ -1,0 +1,24 @@
+# Dependencies & Environment
+node_modules/
+e2e-tests/node_modules/
+.env
+e2e-tests/.env
+
+# Playwright Artifacts & Reports
+e2e-tests/test-results/
+e2e-tests/playwright-report/
+e2e-tests/blob-report/
+e2e-tests/playwright/.cache/
+
+# Build / Release Outputs
+dist/
+*.zip
+*.crx
+*.pem
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
