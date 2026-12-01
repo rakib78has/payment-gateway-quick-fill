@@ -53,7 +53,7 @@ payment-gateway-quick-fill/
 3. Navigate to `chrome://extensions/` in the URL bar.
 4. Enable the **"Developer mode"** toggle in the top-right corner.
 5. Click the **"Load unpacked"** button in the top-left corner.
-6. Select the folder containing `manifest.json` (`c:\My PC\Project\gimini\sqa`).
+6. Select the project folder containing `manifest.json` (e.g. `payment-gateway-quick-fill`).
 7. The **"Payment Gateway Quick-Fill"** extension will appear in your extensions list. Pin it to your toolbar for easy access!
 
 ---
@@ -62,10 +62,7 @@ payment-gateway-quick-fill/
 
 A complete test checkout sandbox (`test-checkout.html`) is included in the project:
 
-1. Double-click or open `test-checkout.html` in Chrome:
-   ```text
-   file:///c:/My%20PC/Project/gimini/sqa/test-checkout.html
-   ```
+1. Double-click or open `test-checkout.html` in Chrome (or serve the folder locally with HTTP).
 2. Click the **Payment Quick-Fill** extension icon in your Chrome toolbar (or press `Ctrl+Shift+F` / `Cmd+Shift+F`).
 3. Select a Gateway (**Stripe**, **Razorpay**, **Xendit**, or **PayPal**) and choose a scenario:
    - Example: Select **Stripe** -> **3D Secure (Auth Required)**.
@@ -156,4 +153,11 @@ To add a new payment gateway (e.g. Adyen, PayPal, Braintree):
      ]
    }
    ```
-3. Add a corresponding tab in `popup.html` and tab button styles in `popup.css`.
+3. Add a corresponding tab in `popup.html` or dynamically via **`+ Gateway`** in the popup UI.
+
+---
+
+## 🤖 Automated E2E Testing & CI/CD
+
+- **Playwright TypeScript POM Suite:** See [e2e-tests/README.md](e2e-tests/README.md) (`cd e2e-tests && npm test`).
+- **GitHub Actions CI/CD:** Configured in [.github/workflows/ci.yml](.github/workflows/ci.yml) to validate Manifest V3 bindings, run all 17 Playwright E2E tests in Chromium, package the production `.zip` bundle, and publish GitHub Releases on `v*.*.*` tags.
